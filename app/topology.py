@@ -1,5 +1,5 @@
-"""Схема RabbitMQ. Файл ОДИНАКОВЫЙ в репозиториях bot и worker:
-аргументы очередей при объявлении должны совпадать, иначе RabbitMQ вернёт ошибку.
+"""RabbitMQ topology. This file is IDENTICAL in the bot and worker repos:
+queue arguments must match on declare, otherwise RabbitMQ returns an error.
 """
 import aio_pika
 
@@ -17,7 +17,7 @@ RK_RESULT = "result"
 RK_STATUS = "status"
 RK_HEARTBEAT = "heartbeat"
 
-# Сколько раз задача может быть доставлена воркеру, прежде чем уйти в DLQ
+# How many times a task may be delivered to a worker before it goes to the DLQ
 TASK_DELIVERY_LIMIT = 3
 
 
@@ -42,7 +42,7 @@ async def declare(channel: aio_pika.abc.AbstractChannel) -> aio_pika.abc.Abstrac
     results = await channel.declare_queue(Q_RESULTS, durable=True, arguments={"x-queue-type": "quorum"})
     await results.bind(exchange, RK_RESULT)
 
-    # Прогресс и heartbeat устаревают быстро — держим их недолго, чтобы не копились
+    # Progress and heartbeat go stale fast: keep them short-lived so they do not pile up
     status = await channel.declare_queue(
         Q_STATUS, durable=True, arguments={"x-message-ttl": 60_000, "x-max-length": 1000}
     )

@@ -1,5 +1,5 @@
-"""Подстановка параметров задачи в API-workflow ComfyUI.
-Сам ComfyUI не настраивается — меняется только копия JSON перед отправкой."""
+"""Fills task parameters into the ComfyUI API workflow.
+ComfyUI itself is not reconfigured: only a copy of the JSON is changed before sending."""
 import copy
 import json
 import random
@@ -15,10 +15,10 @@ class Workflow:
             cfg.node_positive, cfg.node_negative, cfg.node_sampler, cfg.node_latent, cfg.node_output,
         ):
             if node_id not in self.template:
-                raise ValueError(f"Узел {node_id} не найден в {cfg.workflow_path.name}")
+                raise ValueError(f"Node {node_id} not found in {cfg.workflow_path.name}")
 
     def build(self, task: dict) -> tuple[dict, int]:
-        """Возвращает (workflow для POST /prompt, использованный seed)."""
+        """Returns (workflow for POST /prompt, seed used)."""
         cfg = self.cfg
         wf = copy.deepcopy(self.template)
         params = task.get("params") or {}
@@ -44,7 +44,7 @@ class Workflow:
 
         out = wf[cfg.node_output]
         if cfg.output_as_preview:
-            # PreviewImage кладёт файл во временную папку ComfyUI, а не копит его в output/
+            # PreviewImage writes to ComfyUI's temp folder instead of piling files up in output/
             out["class_type"] = "PreviewImage"
             out["inputs"] = {"images": out["inputs"]["images"]}
         else:

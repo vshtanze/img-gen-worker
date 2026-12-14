@@ -1,4 +1,4 @@
-"""Клиент API ComfyUI: POST /prompt, прогресс по WebSocket, картинка через /history + /view."""
+"""ComfyUI API client: POST /prompt, progress over WebSocket, image via /history + /view."""
 import json
 import logging
 import uuid
@@ -51,13 +51,13 @@ class ComfyClient:
             ) as r:
                 body = await r.text()
                 if r.status != 200:
-                    # 400 = ошибка в workflow (узлы, модели) — повтор не поможет
+                    # 400 = broken workflow (nodes, models): retrying will not help
                     raise ComfyError("COMFY_BAD_WORKFLOW", body[:500], retryable=False)
                 prompt_id = json.loads(body)["prompt_id"]
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.BINARY:
-                    continue  # превью-кадры, не нужны
+                    continue  # preview frames, not needed
                 if msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
                     raise ComfyError("COMFY_WS_CLOSED", "websocket closed", retryable=True)
                 if msg.type != aiohttp.WSMsgType.TEXT:

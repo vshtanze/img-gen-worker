@@ -11,7 +11,7 @@ load_dotenv(BASE_DIR / ".env")
 def _req(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:
-        raise RuntimeError(f"Не задана переменная {name} (см. .env.example)")
+        raise RuntimeError(f"Variable {name} is not set (see .env.example)")
     return value
 
 

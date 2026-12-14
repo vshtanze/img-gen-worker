@@ -1,6 +1,5 @@
 @echo off
-chcp 65001 >nul
-rem Первичная установка воркера: venv, зависимости, .env
+rem First-time worker setup: venv, dependencies, .env
 cd /d %~dp0
 
 py -3.11 -m venv .venv || py -3 -m venv .venv
@@ -13,8 +12,8 @@ pip install -r requirements.txt
 if not exist .env (
     copy .env.example .env
     echo.
-    echo Создан .env - открой его и впиши AMQP_URL и COMFY_URL.
+    echo Created .env - open it and set AMQP_URL and COMFY_URL.
 )
 echo.
-echo Готово. Запуск: run.bat
+echo Done. Start with: run.bat
 pause

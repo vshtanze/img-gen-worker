@@ -1,10 +1,10 @@
-"""Воркер на ПК с видеокартой.
+"""Worker for the GPU PC.
 
-Забирает задачи из RabbitMQ (по одной), генерирует через API ComfyUI, проверяет NSFW,
-загружает картинку по presigned-ссылке в S3 и публикует результат. В БД не пишет.
+Takes tasks from RabbitMQ one at a time, generates via the ComfyUI API, runs the NSFW check,
+uploads the image to S3 via a presigned URL and publishes the result. Never touches the DB.
 
-Пауза: создай файл paused.flag (pause.bat) — воркер перестанет брать новые задачи,
-текущую доделает. Удали файл (resume.bat) — продолжит.
+Pause: create paused.flag (pause.bat) and the worker stops taking new tasks after finishing
+the current one. Delete the file (resume.bat) to continue.
 """
 import asyncio
 import io
@@ -55,16 +55,16 @@ class Worker:
             )
             async with connection:
                 channel = await connection.channel()
-                await channel.set_qos(prefetch_count=1)  # строго одна задача за раз
+                await channel.set_qos(prefetch_count=1)  # strictly one task at a time
                 self.exchange = await topology.declare(channel)
                 self.queue = await channel.get_queue(topology.Q_TASKS)
                 log.info("connected to RabbitMQ as %s", cfg.worker_id)
                 await asyncio.gather(self._supervisor(), self._heartbeat_loop())
 
-    # --- управление приёмом задач --------------------------------------------
+    # --- task intake control --------------------------------------------
 
     async def _supervisor(self) -> None:
-        """Включает/выключает приём задач в зависимости от паузы и доступности ComfyUI."""
+        """Turns task intake on/off depending on the pause flag and ComfyUI availability."""
         while True:
             self.paused = self.cfg.pause_flag.exists()
             if self.current_task is None:
@@ -95,7 +95,7 @@ class Worker:
                 log.exception("heartbeat publish failed")
             await asyncio.sleep(self.cfg.heartbeat_sec)
 
-    # --- публикация ----------------------------------------------------------
+    # --- publishing ----------------------------------------------------------
 
     async def _publish(self, routing_key: str, payload: dict) -> None:
         await self.exchange.publish(
@@ -118,7 +118,7 @@ class Worker:
         payload.setdefault("ts", _now())
         await self._publish(topology.RK_RESULT, payload)
 
-    # --- обработка задачи ----------------------------------------------------
+    # --- task processing ----------------------------------------------------
 
     async def _on_message(self, message: AbstractIncomingMessage) -> None:
         try:

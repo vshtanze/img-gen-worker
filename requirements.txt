@@ -1,4 +1,4 @@
-# torch (CPU) ставится отдельно в install.bat, чтобы не тянуть CUDA-сборку на 2+ ГБ
+# torch (CPU build) is installed separately by install.bat, to avoid the 2+ GB CUDA build
 aio-pika>=9.4,<10
 aiohttp>=3.10
 python-dotenv>=1.0
