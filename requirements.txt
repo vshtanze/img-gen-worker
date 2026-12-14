@@ -1,0 +1,6 @@
+# torch (CPU) ставится отдельно в install.bat, чтобы не тянуть CUDA-сборку на 2+ ГБ
+aio-pika>=9.4,<10
+aiohttp>=3.10
+python-dotenv>=1.0
+pillow>=10.4
+transformers>=4.44
